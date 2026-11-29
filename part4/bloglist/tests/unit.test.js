@@ -70,7 +70,7 @@ describe("total likes", () => {
 
   test("when list has only one blog, equals the likes of that", () => {
     const result = listHelper.totalLikes(blogs.slice(0, 1));
-    assert.strictEqual(result, 7);
+    assert.strictEqual(result, blogs[0].likes);
   });
 
   test("of a bigger list is calculated right", () => {
