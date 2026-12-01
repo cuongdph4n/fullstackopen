@@ -1,5 +1,7 @@
-const logger = require("./logger");
 const { expressjwt } = require("express-jwt");
+const logger = require("./logger");
+const User = require("../models/user");
+const Blog = require("../models/blog");
 
 const requestLogger = (request, _response, next) => {
   logger.info("Method:", request.method);
@@ -45,9 +47,38 @@ const tokenValidator = expressjwt({
   path: ["/api/login", { url: "/api/users", methods: ["POST"] }],
 });
 
+const userExtractor = async (request, response, next) => {
+  const userId = request.auth.id;
+  if (!userId) {
+    return response.status(401).json({ error: "token invalid" });
+  }
+
+  const user = await User.findById(userId);
+  if (!user) {
+    return response.status(400).json({ error: "userId missing or not valid" });
+  }
+
+  request.user = user;
+  next();
+};
+
+const blogExtractor = async (request, response, next) => {
+  const blogId = request.params.id;
+  const blog = await Blog.findById(blogId);
+
+  if (!blog) {
+    return response.status(404).end();
+  }
+
+  request.blog = blog;
+  next();
+};
+
 module.exports = {
   requestLogger,
   unknownEndpoint,
   errorHandler,
   tokenValidator,
+  userExtractor,
+  blogExtractor,
 };

@@ -6,7 +6,7 @@ const url = process.env.TEST_MONGODB_URI;
 
 mongoose.connect(url, { family: 4 });
 
-if (process.argv.length === 3) {
+if (process.argv.length < 3) {
   Blog.find({}).then((blogs) => {
     console.log("bloglist:");
     blogs.forEach(({ title, author, url, likes }) => {
