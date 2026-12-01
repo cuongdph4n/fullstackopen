@@ -41,7 +41,9 @@ const errorHandler = (error, _request, response, next) => {
 const tokenValidator = expressjwt({
   secret: process.env.SECRET,
   algorithms: ["HS256"],
-}).unless({ path: ["/api/login", { url: "/api/users", methods: ["POST"] }] });
+}).unless({
+  path: ["/api/login", { url: "/api/users", methods: ["POST"] }],
+});
 
 module.exports = {
   requestLogger,

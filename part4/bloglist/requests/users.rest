@@ -10,12 +10,3 @@ Content-Type: application/json
     "name": "Cuong",
     "password": "siuuuuuuu"
 }
-
-###
-POST http://localhost:3001/api/login
-Content-Type: application/json
-
-{
-    "username": "cuong",
-    "password": "siuuuuuuu"
-}

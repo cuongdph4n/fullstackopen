@@ -1,8 +1,6 @@
 const blogsRouter = require("express").Router();
 const Blog = require("../models/blog");
 const User = require("../models/user");
-const jwt = require("jsonwebtoken");
-const { expressjwt } = require("express-jwt");
 
 blogsRouter.get("/", async (_request, response) => {
   const blogs = await Blog.find({}).populate("user", { username: 1, name: 1 });
@@ -13,14 +11,12 @@ blogsRouter.get("/", async (_request, response) => {
 blogsRouter.post("/", async (request, response) => {
   const body = request.body;
 
-  if (!request.auth.id) {
+  if (!request.auth.id)
     return response.status(401).json({ error: "token invalid" });
-  }
 
   const user = await User.findById(body.userId);
-  if (!user) {
+  if (!user)
     return response.status(400).json({ error: "userId missing or not valid" });
-  }
 
   const blog = new Blog({
     title: body.title,
@@ -38,17 +34,45 @@ blogsRouter.post("/", async (request, response) => {
 });
 
 blogsRouter.delete("/:id", async (request, response) => {
-  await Blog.findByIdAndDelete(request.params.id);
+  const userId = request.auth.id;
+  const blogId = request.params.id;
+
+  if (!userId) return response.status(401).json({ error: "token invalid" });
+
+  const user = await User.findById(userId);
+  if (!user)
+    return response.status(400).json({ error: "userId missing or not valid" });
+
+  const blog = await Blog.findById(blogId);
+  if (!blog) return response.status(404).end();
+
+  if (userId !== blog.user.toString()) {
+    return response.status(403).json({
+      error: "You are not authorized to delete this blog",
+    });
+  }
+
+  await blog.deleteOne();
   response.status(204).end();
 });
 
 blogsRouter.put("/:id", async (request, response) => {
-  const { likes } = request.body;
+  const userId = request.auth.id;
+  const blogId = request.params.id;
 
-  const blog = await Blog.findById(request.params.id);
-  if (!blog) {
-    return response.status(404).end();
+  if (!userId) {
+    return response.status(401).json({ error: "token invalid" });
   }
+
+  const user = await User.findById(userId);
+  if (!user) {
+    return response.status(400).json({ error: "userId missing or not valid" });
+  }
+
+  const blog = await Blog.findById(blogId);
+  if (!blog) return response.status(404).end();
+
+  const { likes } = request.body;
 
   blog.likes = likes;
 

@@ -13,3 +13,16 @@ Authorization: Bearer hello,there!YOUGOTCAUGHT
   "likes": 1,
   "userId": "your-id"
 }
+
+###
+PUT http://localhost:3001/api/blogs/your-id
+Content-Type: application/json
+Authorization: Bearer hello,there!YOUGOTCAUGHT
+
+{
+  "likes": 100
+}
+
+###
+DELETE http://localhost:3001/api/blogs/your-id
+Authorization: Bearer hello,there!YOUGOTCAUGHT
