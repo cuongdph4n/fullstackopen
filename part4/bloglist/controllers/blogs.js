@@ -1,6 +1,8 @@
 const blogsRouter = require("express").Router();
 const Blog = require("../models/blog");
 const User = require("../models/user");
+const jwt = require("jsonwebtoken");
+const { expressjwt } = require("express-jwt");
 
 blogsRouter.get("/", async (_request, response) => {
   const blogs = await Blog.find({}).populate("user", { username: 1, name: 1 });
@@ -10,6 +12,10 @@ blogsRouter.get("/", async (_request, response) => {
 
 blogsRouter.post("/", async (request, response) => {
   const body = request.body;
+
+  if (!request.auth.id) {
+    return response.status(401).json({ error: "token invalid" });
+  }
 
   const user = await User.findById(body.userId);
   if (!user) {
