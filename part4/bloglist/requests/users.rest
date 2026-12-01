@@ -1,8 +1,8 @@
-GET http://localhost:3001/api/users
-Authorization: Bearer hello,there!YOUGOTCAUGHT
+GET {{host}}/users
+Authorization: Bearer {{token}}
 
 ###
-POST http://localhost:3001/api/users
+POST {{host}}/users
 Content-Type: application/json
 
 {

@@ -1,28 +1,27 @@
-GET http://localhost:3001/api/blogs
-Authorization: Bearer hello,there!YOUGOTCAUGHT
+GET {{host}}/blogs
+Authorization: Bearer {{token}}
 
 ###
-POST http://localhost:3001/api/blogs
+POST {{host}}/blogs
 Content-Type: application/json
-Authorization: Bearer hello,there!YOUGOTCAUGHT
+Authorization: Bearer {{token}}
 
 {
   "title": "Cuong test",
   "author": "Cuong",
   "url": "https://the-race-to-next.vercel.app/",
-  "likes": 1,
-  "userId": "your-id"
+  "likes": 1
 }
 
 ###
-PUT http://localhost:3001/api/blogs/your-id
+PUT {{host}}/blogs/{{blogId}}
 Content-Type: application/json
-Authorization: Bearer hello,there!YOUGOTCAUGHT
+Authorization: Bearer {{token}}
 
 {
   "likes": 100
 }
 
 ###
-DELETE http://localhost:3001/api/blogs/your-id
-Authorization: Bearer hello,there!YOUGOTCAUGHT
+DELETE {{host}}/blogs/{{blogId}}
+Authorization: Bearer {{token}}
