@@ -1,0 +1,13 @@
+GET http://localhost:3001/api/blogs
+
+###
+POST http://localhost:3001/api/blogs
+Content-Type: application/json
+
+{
+  "title": "Cuong test",
+  "author": "Cuong",
+  "url": "https://the-race-to-next.vercel.app/",
+  "likes": 1,
+  "userId": "6b0e47788e012d49544b5ddf"
+}
