@@ -21,10 +21,6 @@ const errorHandler = (error, _request, response, next) => {
   if (error.name === "CastError") {
     return response.status(400).send({ error: "malformatted id" });
   } else if (error.name === "ValidationError") {
-    if (error.message.includes("username") && error.message.includes("shorter"))
-      return response
-        .status(400)
-        .json({ error: "Username must be at least 3 characters long." });
     return response.status(400).json({ error: error.message });
   } else if (
     error.name === "MongoServerError" &&

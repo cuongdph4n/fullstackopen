@@ -34,9 +34,20 @@ const usersInDb = async () => {
   return users.map((u) => u.toJSON());
 };
 
+const login = async (api) => {
+  const response = await api
+    .post("/api/login")
+    .send({ username: "root", password: "sekret" })
+    .expect(200)
+    .expect("Content-Type", /application\/json/);
+
+  return response.body;
+};
+
 module.exports = {
   initialBlogs,
   nonExistingId,
   blogsInDb,
   usersInDb,
+  login,
 };
