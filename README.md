@@ -16,4 +16,8 @@ Learn React, Redux, Node.js, MongoDB, GraphQL and TypeScript in one go! This cou
 
 ## Course Certificates
 
+![Full stack open course certificate](./images/certificate-fullstack.png)
+
 ## Submission Progress
+
+![Submission Progress](./images/fullstackopen-submissions.png)
