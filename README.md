@@ -16,6 +16,8 @@ Learn React, Redux, Node.js, MongoDB, GraphQL and TypeScript in one go! This cou
 
 ## Course Certificates
 
+### [Parts 0-5 (core course) - Full Stack Web Development (5 cr, CSM141081)](https://studies.cs.helsinki.fi/stats/api/certificate/fullstackopen/en/a26e69d67e33603b2adfa0be85802196)
+
 ![Full stack open course certificate](./images/certificate-fullstack.png)
 
 ## Submission Progress

@@ -1,0 +1,27 @@
+GET {{host}}/blogs
+Authorization: Bearer {{token}}
+
+###
+POST {{host}}/blogs
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "title": "Cuong test",
+  "author": "Cuong",
+  "url": "https://the-race-to-next.vercel.app/",
+  "likes": 1
+}
+
+###
+PUT {{host}}/blogs/{{blogId}}
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "likes": 100
+}
+
+###
+DELETE {{host}}/blogs/{{blogId}}
+Authorization: Bearer {{token}}

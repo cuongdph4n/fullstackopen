@@ -1,0 +1,12 @@
+GET {{host}}/users
+Authorization: Bearer {{token}}
+
+###
+POST {{host}}/users
+Content-Type: application/json
+
+{
+    "username": "cuong",
+    "name": "Cuong",
+    "password": "siuuuuuuu"
+}
