@@ -10,7 +10,10 @@ import loginService from "./services/login";
 const App = () => {
   const [blogs, setBlogs] = useState([]);
   const [loginData, setLoginData] = useState({ username: "", password: "" });
-  const [user, setUser] = useState(null);
+  const [user, setUser] = useState(() => {
+    const loggedUserJSON = window.localStorage.getItem("loggedBlogappUser");
+    return loggedUserJSON ? JSON.parse(loggedUserJSON) : null;
+  });
   const [notification, setNotification] = useState(null);
   const blogFormRef = useRef(null);
 
@@ -32,6 +35,7 @@ const App = () => {
   const handleLogout = () => {
     window.localStorage.removeItem("loggedBlogappUser");
     setUser(null);
+    setToken(null);
   };
 
   const addBlog = async (blog) => {
@@ -100,22 +104,14 @@ const App = () => {
   };
 
   useEffect(() => {
-    (async () => {
-      if (!user) return;
+    if (!user) return;
 
+    (async () => {
+      blogService.setToken(user.token);
       const blogs = await blogService.getAll();
       setBlogs(blogs);
     })();
   }, [user]);
-
-  useEffect(() => {
-    const loggedUserJSON = window.localStorage.getItem("loggedBlogappUser");
-    if (loggedUserJSON) {
-      const user = JSON.parse(loggedUserJSON);
-      setUser(user);
-      blogService.setToken(user.token);
-    }
-  }, []);
 
   useEffect(() => {
     if (!notification) {
