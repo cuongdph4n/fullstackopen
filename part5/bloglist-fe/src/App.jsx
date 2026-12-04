@@ -1,16 +1,18 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Blog from "./components/Blog";
+import BlogForm from "./components/BlogForm";
 import FormField from "./components/FormField";
 import Notification from "./components/Notification";
+import Togglable from "./components/Togglable";
 import blogService from "./services/blogs";
 import loginService from "./services/login";
 
 const App = () => {
   const [blogs, setBlogs] = useState([]);
-  const [newBlog, setNewBlog] = useState({ title: "", author: "", url: "" });
   const [loginData, setLoginData] = useState({ username: "", password: "" });
   const [user, setUser] = useState(null);
   const [notification, setNotification] = useState(null);
+  const blogFormRef = useRef(null);
 
   const handleLogin = async (event) => {
     event.preventDefault();
@@ -32,16 +34,56 @@ const App = () => {
     setUser(null);
   };
 
-  const addBlog = async (event) => {
-    event.preventDefault();
+  const addBlog = async (blog) => {
+    const createdBlog = await blogService.create(blog);
 
-    const createdBlog = await blogService.create(newBlog);
+    setBlogs((currentBlogs) => currentBlogs.concat(createdBlog));
     showNotification(
       `a new blog ${createdBlog.title} by ${createdBlog?.author ?? ""} added`,
     );
+    blogFormRef.current.toggleVisibility();
+  };
 
-    setBlogs(blogs.concat(createdBlog));
-    setNewBlog({ title: "", author: "", url: "" });
+  const likeBlog = async (blog) => {
+    const updatedBlogData = {
+      likes: blog.likes + 1,
+      author: blog.author,
+      title: blog.title,
+      url: blog.url,
+    };
+
+    try {
+      const updatedBlog = await blogService.update(blog.id, updatedBlogData);
+
+      setBlogs((currentBlogs) =>
+        currentBlogs.map((currentBlog) =>
+          currentBlog.id === updatedBlog.id ? updatedBlog : currentBlog,
+        ),
+      );
+    } catch {
+      showNotification("Could not update blog likes", "error");
+    }
+  };
+
+  const deleteBlog = async (blog) => {
+    const confirmed = window.confirm(
+      `Remove blog ${blog.title} by ${blog.author}`,
+    );
+    if (!confirmed) return;
+
+    try {
+      await blogService.remove(blog.id);
+
+      setBlogs((currentBlogs) =>
+        currentBlogs.filter((currentBlog) => currentBlog.id !== blog.id),
+      );
+      showNotification(`Removed ${blog.title}`);
+    } catch (error) {
+      showNotification(
+        error.response?.data?.error ?? "Could not remove blog",
+        "error",
+      );
+    }
   };
 
   const handleChange =
@@ -102,21 +144,8 @@ const App = () => {
     </form>
   );
 
-  const blogForm = () => (
-    <div>
-      <h2>create new</h2>
-      <form onSubmit={addBlog}>
-        {["title", "author", "url"].map((field) => (
-          <FormField
-            key={field}
-            name={field}
-            value={newBlog[field]}
-            onChange={handleChange(setNewBlog)}
-          />
-        ))}
-        <button type="submit">create</button>
-      </form>
-    </div>
+  const sortedBlogs = [...blogs].sort(
+    (first, second) => (second.likes ?? 0) - (first.likes ?? 0),
   );
 
   return (
@@ -132,14 +161,22 @@ const App = () => {
       {user && (
         <div>
           <p>
-            {user.name} logged in
+            {user.name} logged in{" "}
             <button type="button" onClick={handleLogout}>
               logout
             </button>
           </p>
-          {blogForm()}
-          {blogs.map((blog) => (
-            <Blog key={blog.id} blog={blog} />
+          <Togglable buttonLabel="create new blog" ref={blogFormRef}>
+            <BlogForm createBlog={addBlog} />
+          </Togglable>
+          {sortedBlogs.map((blog) => (
+            <Blog
+              key={blog.id}
+              blog={blog}
+              onLike={likeBlog}
+              onDelete={deleteBlog}
+              canDelete={blog.user.username === user.username}
+            />
           ))}
         </div>
       )}
