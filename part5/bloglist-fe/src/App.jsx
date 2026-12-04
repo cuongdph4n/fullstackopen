@@ -8,9 +8,9 @@ import loginService from "./services/login";
 const App = () => {
   const [blogs, setBlogs] = useState([]);
   const [newBlog, setNewBlog] = useState({ title: "", author: "", url: "" });
-  const [errorMessage, setErrorMessage] = useState(null);
   const [loginData, setLoginData] = useState({ username: "", password: "" });
   const [user, setUser] = useState(null);
+  const [notification, setNotification] = useState(null);
 
   const handleLogin = async (event) => {
     event.preventDefault();
@@ -23,10 +23,7 @@ const App = () => {
       setUser(user);
       setLoginData({ username: "", password: "" });
     } catch {
-      setErrorMessage("wrong credentials");
-      setTimeout(() => {
-        setErrorMessage(null);
-      }, 5000);
+      showNotification("wrong username or password", "error");
     }
   };
 
@@ -35,27 +32,29 @@ const App = () => {
     setUser(null);
   };
 
-  const addBlog = (event) => {
+  const addBlog = async (event) => {
     event.preventDefault();
 
-    blogService.create(newBlog).then((returnedBlog) => {
-      setBlogs(blogs.concat(returnedBlog));
-      setNewBlog({ title: "", author: "", url: "" });
-    });
+    const createdBlog = await blogService.create(newBlog);
+    showNotification(
+      `a new blog ${createdBlog.title} by ${createdBlog?.author ?? ""} added`,
+    );
+
+    setBlogs(blogs.concat(createdBlog));
+    setNewBlog({ title: "", author: "", url: "" });
   };
 
-  const handleBlogChange = ({ target }) => {
-    setNewBlog((prev) => ({
-      ...prev,
-      [target.name]: target.value,
-    }));
-  };
+  const handleChange =
+    (setState) =>
+    ({ target }) => {
+      setState((prev) => ({
+        ...prev,
+        [target.name]: target.value,
+      }));
+    };
 
-  const handleLoginChange = ({ target }) => {
-    setLoginData((prev) => ({
-      ...prev,
-      [target.name]: target.value,
-    }));
+  const showNotification = (message, type = "success") => {
+    setNotification({ message, type });
   };
 
   useEffect(() => {
@@ -76,6 +75,18 @@ const App = () => {
     }
   }, []);
 
+  useEffect(() => {
+    if (!notification) {
+      return;
+    }
+
+    const timeoutId = setTimeout(() => {
+      setNotification(null);
+    }, 5000);
+
+    return () => clearTimeout(timeoutId);
+  }, [notification]);
+
   const loginForm = () => (
     <form onSubmit={handleLogin}>
       {["username", "password"].map((field) => (
@@ -84,7 +95,7 @@ const App = () => {
           name={field}
           type={field === "password" ? "password" : "text"}
           value={loginData[field]}
-          onChange={handleLoginChange}
+          onChange={handleChange(setLoginData)}
         />
       ))}
       <button type="submit">login</button>
@@ -93,24 +104,27 @@ const App = () => {
 
   const blogForm = () => (
     <div>
-      <h2>Create New</h2>
+      <h2>create new</h2>
       <form onSubmit={addBlog}>
         {["title", "author", "url"].map((field) => (
           <FormField
             key={field}
             name={field}
             value={newBlog[field]}
-            onChange={handleBlogChange}
+            onChange={handleChange(setNewBlog)}
           />
         ))}
-        <button type="submit">save</button>
+        <button type="submit">create</button>
       </form>
     </div>
   );
 
   return (
     <div>
-      <Notification message={errorMessage} />
+      <Notification
+        message={notification?.message ?? null}
+        type={notification?.type}
+      />
 
       <h2>{user ? "blogs" : "log in to application"}</h2>
 

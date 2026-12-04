@@ -1,9 +1,9 @@
-const Notification = ({ message }) => {
+const Notification = ({ message, type = "success" }) => {
   if (message === null) {
     return null;
   }
 
-  return <div className="error">{message}</div>;
+  return <div className={`notification ${type}`}>{message}</div>;
 };
 
 export default Notification;
