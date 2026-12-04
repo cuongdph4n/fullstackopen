@@ -35,7 +35,7 @@ const App = () => {
   const handleLogout = () => {
     window.localStorage.removeItem("loggedBlogappUser");
     setUser(null);
-    setToken(null);
+    blogService.setToken(null);
   };
 
   const addBlog = async (blog) => {
