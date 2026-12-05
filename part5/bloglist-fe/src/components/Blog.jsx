@@ -15,8 +15,7 @@ const Blog = ({ blog, onLike, onDelete, canDelete }) => {
     <div style={blogStyle}>
       <div>
         <div>
-          <span>{blog.title}</span>{" "}
-          <span>{blog.author}</span>{" "}
+          <span>{`${blog.title} by ${blog.author}`}</span>{" "}
           <button
             type="button"
             onClick={() =>

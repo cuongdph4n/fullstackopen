@@ -1,4 +1,5 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import BlogForm from "./BlogForm";
 
 describe("BlogForm", () => {
@@ -7,24 +8,26 @@ describe("BlogForm", () => {
 
     render(<BlogForm createBlog={createBlog} />);
 
-    fireEvent.change(screen.getByRole("textbox", { name: "title" }), {
-      target: { value: "Testing React applications" },
-    });
-    fireEvent.change(screen.getByRole("textbox", { name: "author" }), {
-      target: { value: "Ada Lovelace" },
-    });
-    fireEvent.change(screen.getByRole("textbox", { name: "url" }), {
-      target: { value: "https://example.com/testing-react" },
-    });
+    const user = userEvent.setup();
+    await user.type(
+      screen.getByRole("textbox", { name: "title" }),
+      "Testing React applications",
+    );
+    await user.type(
+      screen.getByRole("textbox", { name: "author" }),
+      "Ada Lovelace",
+    );
+    await user.type(
+      screen.getByRole("textbox", { name: "url" }),
+      "https://example.com/testing-react",
+    );
 
-    fireEvent.click(screen.getByRole("button", { name: "create" }));
+    await user.click(screen.getByRole("button", { name: "create" }));
 
-    await waitFor(() => {
-      expect(createBlog).toHaveBeenCalledWith({
-        title: "Testing React applications",
-        author: "Ada Lovelace",
-        url: "https://example.com/testing-react",
-      });
+    expect(createBlog).toHaveBeenCalledWith({
+      title: "Testing React applications",
+      author: "Ada Lovelace",
+      url: "https://example.com/testing-react",
     });
   });
 });

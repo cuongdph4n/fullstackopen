@@ -1,4 +1,5 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import Blog from "./Blog";
 
 describe("Blog", () => {
@@ -19,13 +20,14 @@ describe("Blog", () => {
       />,
     );
 
-    expect(screen.getByText("Testing React applications")).toBeVisible();
-    expect(screen.getByText("Ada Lovelace")).toBeVisible();
+    expect(
+      screen.getByText("Testing React applications by Ada Lovelace"),
+    ).toBeVisible();
     expect(screen.queryByText(blog.url)).not.toBeInTheDocument();
     expect(screen.queryByText(`likes ${blog.likes}`)).not.toBeInTheDocument();
   });
 
-  test("renders URL and likes after the view button is clicked", () => {
+  test("renders URL and likes after the view button is clicked", async () => {
     const blog = {
       title: "Testing React applications",
       author: "Ada Lovelace",
@@ -42,13 +44,14 @@ describe("Blog", () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "view" }));
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: "view" }));
 
     expect(screen.getByText(blog.url)).toBeVisible();
     expect(screen.getByText(`likes ${blog.likes}`)).toBeVisible();
   });
 
-  test("calls the like handler twice when the like button is clicked twice", () => {
+  test("calls the like handler twice when the like button is clicked twice", async () => {
     const blog = {
       title: "Testing React applications",
       author: "Ada Lovelace",
@@ -66,11 +69,12 @@ describe("Blog", () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "view" }));
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: "view" }));
     const likeButton = screen.getByRole("button", { name: "like" });
 
-    fireEvent.click(likeButton);
-    fireEvent.click(likeButton);
+    await user.click(likeButton);
+    await user.click(likeButton);
 
     expect(onLike).toHaveBeenCalledTimes(2);
   });
