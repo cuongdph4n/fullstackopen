@@ -16,6 +16,7 @@ const Blog = ({ blog, onLike, onDelete, canDelete }) => {
       <div>
         <div>
           <span>{blog.title}</span>{" "}
+          <span>{blog.author}</span>{" "}
           <button
             type="button"
             onClick={() =>
@@ -35,9 +36,6 @@ const Blog = ({ blog, onLike, onDelete, canDelete }) => {
               <button type="button" onClick={() => onLike(blog)}>
                 like
               </button>
-            </div>
-            <div>
-              <span>{blog.author}</span>
             </div>
             {canDelete && (
               <button type="button" onClick={() => onDelete(blog)}>
