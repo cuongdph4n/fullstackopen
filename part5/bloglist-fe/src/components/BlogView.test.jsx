@@ -37,7 +37,7 @@ describe("BlogView", () => {
 
     expect(
       screen.getByRole("heading", {
-        name: "The Single Responsibility Principle by Robert C. Martin",
+        name: "The Single Responsibility Principle",
       }),
     ).toBeVisible();
     expect(screen.getByRole("link", { name: blog.url })).toHaveAttribute(
@@ -45,7 +45,7 @@ describe("BlogView", () => {
       blog.url,
     );
     expect(screen.getByText("likes 3")).toBeVisible();
-    expect(screen.getByText("Added by Matti Luukkainen")).toBeVisible();
+    expect(screen.getByText("Added by Robert C. Martin")).toBeVisible();
     expect(screen.getByRole("button", { name: "remove" })).toBeVisible();
   });
 

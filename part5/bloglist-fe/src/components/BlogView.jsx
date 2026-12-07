@@ -12,11 +12,9 @@ const BlogView = ({ blogs, user, onLike, onDelete, canLike = true }) => {
 
   return (
     <div>
-      <h3>
-        {blog.title} by {blog.author}
-      </h3>
+      <h3>{blog.title}</h3>
       <a href={blog.url}>{blog.url}</a>
-      <p>
+      <div>
         <span>likes {blog.likes ?? 0}</span>
         {canLike && (
           <>
@@ -26,8 +24,8 @@ const BlogView = ({ blogs, user, onLike, onDelete, canLike = true }) => {
             </button>
           </>
         )}
-      </p>
-      <span>Added by {blog.user?.name ?? blog.user?.username}</span>
+      </div>
+      <div>Added by {blog.author}</div>
       {canDelete && (
         <button type="button" onClick={() => onDelete(blog)}>
           remove

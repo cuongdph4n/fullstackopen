@@ -33,8 +33,17 @@ describe("Blog app", () => {
       await expect(page.getByRole("button", { name: "logout" })).toBeVisible();
     });
 
-    test("fails with wrong credentials", async ({ page }) => {
+    test("fails with an incorrect password", async ({ page }) => {
       await loginWith(page, "testbycuong", "wrong-password");
+
+      await expect(page.getByText("wrong username or password")).toBeVisible();
+      await expect(
+        page.getByRole("heading", { name: "log in to application" })
+      ).toBeVisible();
+    });
+
+    test("fails with an incorrect username", async ({ page }) => {
+      await loginWith(page, "wrong-username", "Test!@#$140");
 
       await expect(page.getByText("wrong username or password")).toBeVisible();
       await expect(
@@ -100,6 +109,7 @@ describe("Blog app", () => {
 
       page.once("dialog", (dialog) => dialog.accept());
       await page.getByRole("button", { name: "remove" }).click();
+      await page.waitForURL((url) => url.pathname === "/");
 
       await expect(
         page.getByText(`${blog.title} by ${blog.author}`, { exact: true })

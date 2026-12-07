@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, Navigate, Route, Routes, useNavigate } from "react-router-dom";
+import BlogForm from "./components/BlogForm";
 import Blogs from "./components/Blogs";
 import BlogView from "./components/BlogView";
 import Login from "./components/Login";
@@ -16,7 +17,6 @@ const App = () => {
     return loggedUserJSON ? JSON.parse(loggedUserJSON) : null;
   });
   const [notification, setNotification] = useState(null);
-  const blogFormRef = useRef(null);
 
   const handleLogin = async (event) => {
     event.preventDefault();
@@ -57,7 +57,7 @@ const App = () => {
     showNotification(
       `a new blog ${createdBlog.title} by ${createdBlog?.author ?? ""} added`,
     );
-    blogFormRef.current.toggleVisibility();
+    navigate("/");
   };
 
   const likeBlog = async (blog) => {
@@ -155,9 +155,14 @@ const App = () => {
           blogs
         </Link>
         {user ? (
-          <button type="button" onClick={handleLogout}>
-            logout
-          </button>
+          <>
+            <Link style={padding} to="/create">
+              new blog
+            </Link>
+            <button type="button" onClick={handleLogout}>
+              logout
+            </button>
+          </>
         ) : (
           <Link style={padding} to="/login">
             login
@@ -174,12 +179,7 @@ const App = () => {
           path="/"
           element={
             user ? (
-              <Blogs
-                user={user}
-                blogFormRef={blogFormRef}
-                createBlog={addBlog}
-                blogs={sortedBlogs}
-              />
+              <Blogs user={user} blogs={sortedBlogs} />
             ) : (
               <Navigate to="/login" replace />
             )
@@ -196,6 +196,16 @@ const App = () => {
                 onLogin={handleLogin}
                 onChange={handleChange(setLoginData)}
               />
+            )
+          }
+        />
+        <Route
+          path="/create"
+          element={
+            user ? (
+              <BlogForm createBlog={addBlog} />
+            ) : (
+              <Navigate to="/login" replace />
             )
           }
         />
