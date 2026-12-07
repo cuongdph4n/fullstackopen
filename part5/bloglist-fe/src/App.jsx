@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, Navigate, Route, Routes, useNavigate } from "react-router-dom";
 import Blogs from "./components/Blogs";
+import BlogView from "./components/BlogView";
 import Login from "./components/Login";
 import Notification from "./components/Notification";
 import blogService from "./services/blogs";
@@ -72,7 +73,9 @@ const App = () => {
 
       setBlogs((currentBlogs) =>
         currentBlogs.map((currentBlog) =>
-          currentBlog.id === updatedBlog.id ? updatedBlog : currentBlog,
+          currentBlog.id === updatedBlog.id
+            ? { ...updatedBlog, user: currentBlog.user }
+            : currentBlog,
         ),
       );
     } catch {
@@ -93,6 +96,7 @@ const App = () => {
         currentBlogs.filter((currentBlog) => currentBlog.id !== blog.id),
       );
       showNotification(`Removed ${blog.title}`);
+      navigate("/");
     } catch (error) {
       showNotification(
         error.response?.data?.error ?? "Could not remove blog",
@@ -175,8 +179,6 @@ const App = () => {
                 blogFormRef={blogFormRef}
                 createBlog={addBlog}
                 blogs={sortedBlogs}
-                onLike={likeBlog}
-                onDelete={deleteBlog}
               />
             ) : (
               <Navigate to="/login" replace />
@@ -194,6 +196,22 @@ const App = () => {
                 onLogin={handleLogin}
                 onChange={handleChange(setLoginData)}
               />
+            )
+          }
+        />
+        <Route
+          path="/blogs/:id"
+          element={
+            user ? (
+              <BlogView
+                blogs={blogs}
+                user={user}
+                onLike={likeBlog}
+                onDelete={deleteBlog}
+                canLike={Boolean(user)}
+              />
+            ) : (
+              <Navigate to="/login" replace />
             )
           }
         />

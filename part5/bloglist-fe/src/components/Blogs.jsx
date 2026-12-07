@@ -2,7 +2,7 @@ import Blog from "./Blog";
 import BlogForm from "./BlogForm";
 import Togglable from "./Togglable";
 
-const Blogs = ({ user, blogFormRef, createBlog, blogs, onLike, onDelete }) => (
+const Blogs = ({ user, blogFormRef, createBlog, blogs }) => (
   <div>
     {user && <p>{user.name} logged in</p>}
     <h2>blogs</h2>
@@ -11,16 +11,13 @@ const Blogs = ({ user, blogFormRef, createBlog, blogs, onLike, onDelete }) => (
         <BlogForm createBlog={createBlog} />
       </Togglable>
     )}
-    {blogs.map((blog) => (
-      <Blog
-        key={blog.id}
-        blog={blog}
-        onLike={onLike}
-        onDelete={onDelete}
-        canLike={Boolean(user)}
-        canDelete={Boolean(user) && blog.user?.username === user.username}
-      />
-    ))}
+    <ul>
+      {blogs.map((blog) => (
+        <li key={blog.id}>
+          <Blog blog={blog} />
+        </li>
+      ))}
+    </ul>
   </div>
 );
 

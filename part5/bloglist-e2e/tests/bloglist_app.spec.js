@@ -69,7 +69,12 @@ describe("Blog app", () => {
         url: "https://example.com/testing-likes"
       });
 
-      await page.getByRole("button", { name: "view" }).click();
+      await page
+        .getByRole("link", {
+          name: "Testing likes with Playwright by Cuong Phan",
+          exact: true
+        })
+        .click();
       await expect(page.getByText("likes 0", { exact: true })).toBeVisible();
 
       await page.getByRole("button", { name: "like" }).click();
@@ -85,7 +90,12 @@ describe("Blog app", () => {
       };
 
       await createBlog(page, blog);
-      await page.getByRole("button", { name: "view" }).click();
+      await page
+        .getByRole("link", {
+          name: `${blog.title} by ${blog.author}`,
+          exact: true
+        })
+        .click();
       await expect(page.getByRole("button", { name: "remove" })).toBeVisible();
 
       page.once("dialog", (dialog) => dialog.accept());
@@ -115,7 +125,12 @@ describe("Blog app", () => {
       });
 
       await createBlog(page, blog);
-      await page.getByRole("button", { name: "view" }).click();
+      await page
+        .getByRole("link", {
+          name: `${blog.title} by ${blog.author}`,
+          exact: true
+        })
+        .click();
       await expect(page.getByRole("button", { name: "remove" })).toBeVisible();
 
       await page.getByRole("button", { name: "logout" }).click();
@@ -124,7 +139,12 @@ describe("Blog app", () => {
         page.getByText(`${blog.title} by ${blog.author}`, { exact: true })
       ).toBeVisible();
 
-      await page.getByRole("button", { name: "view" }).click();
+      await page
+        .getByRole("link", {
+          name: `${blog.title} by ${blog.author}`,
+          exact: true
+        })
+        .click();
       await expect(page.getByRole("button", { name: "remove" })).toHaveCount(0);
     });
 
@@ -151,36 +171,33 @@ describe("Blog app", () => {
         await createBlog(page, blog);
       }
 
-      const findBlogContainer = (blog) =>
-        page
-          .getByText(`${blog.title} by ${blog.author}`, { exact: true })
-          .locator("xpath=../..");
-
       const addLikes = async (blog, count) => {
-        const blogContainer = findBlogContainer(blog);
-
-        await blogContainer.getByRole("button", { name: "view" }).click();
+        await page
+          .getByRole("link", {
+            name: `${blog.title} by ${blog.author}`,
+            exact: true
+          })
+          .click();
 
         for (
           let expectedLikes = 1;
           expectedLikes <= count;
           expectedLikes += 1
         ) {
-          await blogContainer.getByRole("button", { name: "like" }).click();
+          await page.getByRole("button", { name: "like" }).click();
 
           await expect(
-            blogContainer.getByText(`likes ${expectedLikes}`, { exact: true })
+            page.getByText(`likes ${expectedLikes}`, { exact: true })
           ).toBeVisible();
         }
+
+        await page.getByRole("link", { name: "blogs" }).click();
       };
 
       await addLikes(blogs[0], 2);
       await addLikes(blogs[1], 1);
 
-      const displayedBlogs = await page
-        .locator("span")
-        .filter({ hasText: " by " })
-        .allTextContents();
+      const displayedBlogs = await page.locator("ul li a").allTextContents();
 
       expect(displayedBlogs).toEqual(
         blogs.map((blog) => `${blog.title} by ${blog.author}`)
