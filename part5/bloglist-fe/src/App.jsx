@@ -41,7 +41,16 @@ const App = () => {
   const addBlog = async (blog) => {
     const createdBlog = await blogService.create(blog);
 
-    setBlogs((currentBlogs) => currentBlogs.concat(createdBlog));
+    setBlogs((currentBlogs) =>
+      currentBlogs.concat({
+        ...createdBlog,
+        user: {
+          id: createdBlog.user,
+          username: user.username,
+          name: user.name,
+        },
+      }),
+    );
     showNotification(
       `a new blog ${createdBlog.title} by ${createdBlog?.author ?? ""} added`,
     );

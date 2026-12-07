@@ -40,7 +40,11 @@ const tokenValidator = expressjwt({
   secret: process.env.SECRET,
   algorithms: ["HS256"],
 }).unless({
-  path: ["/api/login", { url: "/api/users", methods: ["POST"] }],
+  path: [
+    "/api/login",
+    { url: "/api/users", methods: ["POST"] },
+    { url: "/api/testing/reset", methods: ["POST"] },
+  ],
 });
 
 const userExtractor = async (request, response, next) => {
