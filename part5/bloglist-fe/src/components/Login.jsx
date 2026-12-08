@@ -1,3 +1,4 @@
+import { Button } from "@mui/material";
 import FormField from "./FormField";
 
 const Login = ({ loginData, onLogin, onChange }) => (
@@ -11,9 +12,12 @@ const Login = ({ loginData, onLogin, onChange }) => (
           type={field === "password" ? "password" : "text"}
           value={loginData[field]}
           onChange={onChange}
+          variant="standard"
         />
       ))}
-      <button type="submit">login</button>
+      <Button variant="contained" type="submit" style={{ marginTop: 10 }}>
+        login
+      </Button>
     </form>
   </div>
 );

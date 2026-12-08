@@ -84,11 +84,11 @@ describe("Blog app", () => {
           exact: true
         })
         .click();
-      await expect(page.getByText("likes 0", { exact: true })).toBeVisible();
+      await expect(page.getByText("0 likes", { exact: true })).toBeVisible();
 
       await page.getByRole("button", { name: "like" }).click();
 
-      await expect(page.getByText("likes 1", { exact: true })).toBeVisible();
+      await expect(page.getByText("1 likes", { exact: true })).toBeVisible();
     });
 
     test("the user who added a blog can delete it", async ({ page }) => {
@@ -197,7 +197,7 @@ describe("Blog app", () => {
           await page.getByRole("button", { name: "like" }).click();
 
           await expect(
-            page.getByText(`likes ${expectedLikes}`, { exact: true })
+            page.getByText(`${expectedLikes} likes`, { exact: true })
           ).toBeVisible();
         }
 

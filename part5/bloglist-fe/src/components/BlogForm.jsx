@@ -1,3 +1,4 @@
+import { Box, Button } from "@mui/material";
 import { useState } from "react";
 import FormField from "./FormField";
 
@@ -13,7 +14,9 @@ const BlogForm = ({ createBlog }) => {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-    await createBlog(blog);
+    const created = await createBlog(blog);
+    if (created === false) return;
+
     setBlog({ title: "", author: "", url: "" });
   };
 
@@ -21,17 +24,26 @@ const BlogForm = ({ createBlog }) => {
     <div>
       <h2>create new</h2>
 
-      <form onSubmit={handleSubmit}>
+      <Box
+        component="form"
+        sx={{ "& .MuiTextField-root": { my: 1, width: "50ch" } }}
+        noValidate
+        autoComplete="off"
+        onSubmit={handleSubmit}
+      >
         {["title", "author", "url"].map((field) => (
           <FormField
             key={field}
             name={field}
             value={blog[field]}
             onChange={handleChange}
+            size="small"
           />
         ))}
-        <button type="submit">create</button>
-      </form>
+        <Button variant="contained" type="submit" style={{ marginTop: 10 }}>
+          create
+        </Button>
+      </Box>
     </div>
   );
 };

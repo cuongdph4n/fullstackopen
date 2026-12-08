@@ -44,8 +44,9 @@ describe("BlogView", () => {
       "href",
       blog.url,
     );
-    expect(screen.getByText("likes 3")).toBeVisible();
-    expect(screen.getByText("Added by Robert C. Martin")).toBeVisible();
+    expect(screen.getByText("by Robert C. Martin")).toBeVisible();
+    expect(screen.getByText("3 likes")).toBeVisible();
+    expect(screen.getByText("Added by Matti Luukkainen")).toBeVisible();
     expect(screen.getByRole("button", { name: "remove" })).toBeVisible();
   });
 

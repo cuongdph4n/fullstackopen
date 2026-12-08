@@ -1,9 +1,24 @@
-const FormField = ({ name, type = "text", value, onChange }) => (
+import { TextField } from "@mui/material";
+
+const FormField = ({
+  name,
+  type = "text",
+  value,
+  onChange,
+  variant = "outlined",
+  ...rest
+}) => (
   <div>
-    <label>
-      {name}
-      <input type={type} name={name} value={value} onChange={onChange} />
-    </label>
+    <TextField
+      id={name}
+      label={name}
+      variant={variant}
+      type={type}
+      name={name}
+      value={value}
+      onChange={onChange}
+      {...rest}
+    />
   </div>
 );
 

@@ -30,4 +30,17 @@ describe("BlogForm", () => {
       url: "https://example.com/testing-react",
     });
   });
+
+  test("keeps the entered details when blog creation fails", async () => {
+    const createBlog = vi.fn().mockResolvedValue(false);
+
+    render(<BlogForm createBlog={createBlog} />);
+
+    const title = screen.getByRole("textbox", { name: "title" });
+    const user = userEvent.setup();
+    await user.type(title, "Failed blog");
+    await user.click(screen.getByRole("button", { name: "create" }));
+
+    expect(title).toHaveValue("Failed blog");
+  });
 });

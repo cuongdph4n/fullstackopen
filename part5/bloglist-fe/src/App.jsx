@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { AppBar, Button, Container, Toolbar, Typography } from "@mui/material";
+import { useCallback, useEffect, useState } from "react";
 import { Link, Navigate, Route, Routes, useNavigate } from "react-router-dom";
 import BlogForm from "./components/BlogForm";
 import Blogs from "./components/Blogs";
@@ -17,6 +18,10 @@ const App = () => {
     return loggedUserJSON ? JSON.parse(loggedUserJSON) : null;
   });
   const [notification, setNotification] = useState(null);
+
+  const showNotification = useCallback((message, type = "success") => {
+    setNotification({ message, type });
+  }, []);
 
   const handleLogin = async (event) => {
     event.preventDefault();
@@ -42,22 +47,31 @@ const App = () => {
   };
 
   const addBlog = async (blog) => {
-    const createdBlog = await blogService.create(blog);
+    try {
+      const createdBlog = await blogService.create(blog);
 
-    setBlogs((currentBlogs) =>
-      currentBlogs.concat({
-        ...createdBlog,
-        user: {
-          id: createdBlog.user,
-          username: user.username,
-          name: user.name,
-        },
-      }),
-    );
-    showNotification(
-      `a new blog ${createdBlog.title} by ${createdBlog?.author ?? ""} added`,
-    );
-    navigate("/");
+      setBlogs((currentBlogs) =>
+        currentBlogs.concat({
+          ...createdBlog,
+          user: {
+            id: createdBlog.user,
+            username: user.username,
+            name: user.name,
+          },
+        }),
+      );
+      showNotification(
+        `a new blog ${createdBlog.title} by ${createdBlog?.author ?? ""} added`,
+      );
+      navigate("/");
+      return true;
+    } catch (error) {
+      showNotification(
+        error.response?.data?.error ?? "Could not create blog",
+        "error",
+      );
+      return false;
+    }
   };
 
   const likeBlog = async (blog) => {
@@ -114,19 +128,22 @@ const App = () => {
       }));
     };
 
-  const showNotification = (message, type = "success") => {
-    setNotification({ message, type });
-  };
-
   useEffect(() => {
     if (!user) return;
 
     (async () => {
       blogService.setToken(user.token);
-      const blogs = await blogService.getAll();
-      setBlogs(blogs);
+      try {
+        const blogs = await blogService.getAll();
+        setBlogs(blogs);
+      } catch (error) {
+        showNotification(
+          error.response?.data?.error ?? "Could not load blogs",
+          "error",
+        );
+      }
     })();
-  }, [user]);
+  }, [user, showNotification]);
 
   useEffect(() => {
     if (!notification) {
@@ -144,31 +161,35 @@ const App = () => {
     (first, second) => (second.likes ?? 0) - (first.likes ?? 0),
   );
 
-  const padding = {
-    padding: 5,
-  };
+  const style = { "&:hover": { bgcolor: "rgba(255,255,255,0.3)" } };
 
   return (
-    <div>
-      <nav>
-        <Link style={padding} to="/">
-          blogs
-        </Link>
-        {user ? (
-          <>
-            <Link style={padding} to="/create">
-              new blog
-            </Link>
-            <button type="button" onClick={handleLogout}>
-              logout
-            </button>
-          </>
-        ) : (
-          <Link style={padding} to="/login">
-            login
-          </Link>
-        )}
-      </nav>
+    <Container>
+      <AppBar position="static">
+        <Toolbar sx={{ flexGrow: 1 }}>
+          <Typography variant="h6" component="div" sx={{ flexGrow: 1 }}>
+            Blog App
+          </Typography>
+          <Button color="inherit" component={Link} sx={style} to="/">
+            blogs
+          </Button>
+          {user ? (
+            <>
+              <Button color="inherit" component={Link} sx={style} to="/create">
+                new blog
+              </Button>
+              <Button color="inherit" onClick={handleLogout} sx={style}>
+                logout
+              </Button>
+            </>
+          ) : (
+            <Button color="inherit" component={Link} sx={style} to="/login">
+              login
+            </Button>
+          )}
+        </Toolbar>
+      </AppBar>
+
       <Notification
         message={notification?.message ?? null}
         type={notification?.type}
@@ -227,7 +248,7 @@ const App = () => {
         />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
-    </div>
+    </Container>
   );
 };
 
