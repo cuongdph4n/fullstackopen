@@ -7,6 +7,7 @@ const middleware = require("./utils/middleware");
 const blogsRouter = require("./controllers/blogs");
 const usersRouter = require("./controllers/users");
 const loginRouter = require("./controllers/login");
+const path = require("path");
 
 const app = express();
 
@@ -21,9 +22,11 @@ mongoose
     logger.info("error connecting to MongoDB:", error.message);
   });
 
+app.use(express.static(path.join(__dirname, "dist")));
+
 app.use(express.json());
 app.use(middleware.requestLogger);
-app.use(middleware.tokenValidator);
+app.use("/api", middleware.tokenValidator);
 
 app.use("/api/blogs", blogsRouter);
 app.use("/api/users", usersRouter);
@@ -33,6 +36,13 @@ if (process.env.NODE_ENV === "test") {
   const testingRouter = require("./controllers/testing");
   app.use("/api/testing", testingRouter);
 }
+
+app.use("/api", middleware.unknownEndpoint);
+
+app.use((req, res, next) => {
+  if (req.method !== "GET") return next();
+  res.sendFile(path.join(__dirname, "dist", "index.html"));
+});
 
 app.use(middleware.unknownEndpoint);
 app.use(middleware.errorHandler);

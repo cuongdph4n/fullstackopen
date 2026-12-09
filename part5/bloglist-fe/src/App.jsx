@@ -1,13 +1,14 @@
 import { AppBar, Button, Container, Toolbar, Typography } from "@mui/material";
-import { useCallback, useEffect, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { Link, Navigate, Route, Routes, useNavigate } from "react-router-dom";
-import BlogForm from "./components/BlogForm";
-import Blogs from "./components/Blogs";
-import BlogView from "./components/BlogView";
-import Login from "./components/Login";
 import Notification from "./components/Notification";
 import blogService from "./services/blogs";
 import loginService from "./services/login";
+
+const BlogForm = lazy(() => import("./components/BlogForm"));
+const Blogs = lazy(() => import("./components/Blogs"));
+const BlogView = lazy(() => import("./components/BlogView"));
+const Login = lazy(() => import("./components/Login"));
 
 const App = () => {
   const navigate = useNavigate();
@@ -195,59 +196,61 @@ const App = () => {
         type={notification?.type}
       />
 
-      <Routes>
-        <Route
-          path="/"
-          element={
-            user ? (
-              <Blogs user={user} blogs={sortedBlogs} />
-            ) : (
-              <Navigate to="/login" replace />
-            )
-          }
-        />
-        <Route
-          path="/login"
-          element={
-            user ? (
-              <Navigate to="/" replace />
-            ) : (
-              <Login
-                loginData={loginData}
-                onLogin={handleLogin}
-                onChange={handleChange(setLoginData)}
-              />
-            )
-          }
-        />
-        <Route
-          path="/create"
-          element={
-            user ? (
-              <BlogForm createBlog={addBlog} />
-            ) : (
-              <Navigate to="/login" replace />
-            )
-          }
-        />
-        <Route
-          path="/blogs/:id"
-          element={
-            user ? (
-              <BlogView
-                blogs={blogs}
-                user={user}
-                onLike={likeBlog}
-                onDelete={deleteBlog}
-                canLike={Boolean(user)}
-              />
-            ) : (
-              <Navigate to="/login" replace />
-            )
-          }
-        />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+      <Suspense fallback={<Typography role="status">Loading...</Typography>}>
+        <Routes>
+          <Route
+            path="/"
+            element={
+              user ? (
+                <Blogs user={user} blogs={sortedBlogs} />
+              ) : (
+                <Navigate to="/login" replace />
+              )
+            }
+          />
+          <Route
+            path="/login"
+            element={
+              user ? (
+                <Navigate to="/" replace />
+              ) : (
+                <Login
+                  loginData={loginData}
+                  onLogin={handleLogin}
+                  onChange={handleChange(setLoginData)}
+                />
+              )
+            }
+          />
+          <Route
+            path="/create"
+            element={
+              user ? (
+                <BlogForm createBlog={addBlog} />
+              ) : (
+                <Navigate to="/login" replace />
+              )
+            }
+          />
+          <Route
+            path="/blogs/:id"
+            element={
+              user ? (
+                <BlogView
+                  blogs={blogs}
+                  user={user}
+                  onLike={likeBlog}
+                  onDelete={deleteBlog}
+                  canLike={Boolean(user)}
+                />
+              ) : (
+                <Navigate to="/login" replace />
+              )
+            }
+          />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </Suspense>
     </Container>
   );
 };
