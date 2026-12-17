@@ -22,10 +22,9 @@ mongoose
     logger.info("error connecting to MongoDB:", error.message);
   });
 
-app.use(express.static(path.join(__dirname, "dist")));
-
 app.use(express.json());
 app.use(middleware.requestLogger);
+
 app.use("/api", middleware.tokenValidator);
 
 app.use("/api/blogs", blogsRouter);
@@ -39,10 +38,12 @@ if (process.env.NODE_ENV === "test") {
 
 app.use("/api", middleware.unknownEndpoint);
 
-app.use((req, res, next) => {
-  if (req.method !== "GET") return next();
-  res.sendFile(path.join(__dirname, "dist", "index.html"));
-});
+if (process.env.NODE_ENV === "production") {
+  app.use(express.static(path.join(__dirname, "../client/dist")));
+  app.get("/{*splat}", (_, res) => {
+    res.sendFile(path.join(__dirname, "../client/dist/index.html"));
+  });
+}
 
 app.use(middleware.unknownEndpoint);
 app.use(middleware.errorHandler);
