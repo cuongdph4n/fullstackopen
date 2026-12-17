@@ -250,7 +250,10 @@ const App = () => {
                 )
               }
             />
-            <Route path="*" element={<Navigate to="/" replace />} />
+            <Route
+              path="*"
+              element={<ErrorBoundary message="404 - Page not found" />}
+            />
           </Routes>
         </Suspense>
       </ErrorBoundary>

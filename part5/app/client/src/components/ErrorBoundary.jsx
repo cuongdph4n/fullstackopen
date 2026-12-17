@@ -15,16 +15,19 @@ class ErrorBoundary extends Component {
   }
 
   render() {
-    if (this.state.hasError) {
+    const message = this.state.error?.message ?? this.props.message;
+
+    if (message) {
       return (
         <div>
-          <h2>Something went wrong.</h2>
-          <p>{this.state.error.message}</p>
-          <button
-            onClick={() => this.setState({ hasError: false, error: null })}
-          >
-            try again
-          </button>
+          <h2>{message}</h2>
+          {this.state.hasError && (
+            <button
+              onClick={() => this.setState({ hasError: false, error: null })}
+            >
+              try again
+            </button>
+          )}
         </div>
       );
     }
