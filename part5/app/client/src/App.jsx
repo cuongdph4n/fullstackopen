@@ -1,6 +1,7 @@
 import { AppBar, Button, Container, Toolbar, Typography } from "@mui/material";
 import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { Link, Navigate, Route, Routes, useNavigate } from "react-router-dom";
+import ErrorBoundary from "./components/ErrorBoundary";
 import Notification from "./components/Notification";
 import blogService from "./services/blogs";
 import loginService from "./services/login";
@@ -196,61 +197,63 @@ const App = () => {
         type={notification?.type}
       />
 
-      <Suspense fallback={<Typography role="status">Loading...</Typography>}>
-        <Routes>
-          <Route
-            path="/"
-            element={
-              user ? (
-                <Blogs user={user} blogs={sortedBlogs} />
-              ) : (
-                <Navigate to="/login" replace />
-              )
-            }
-          />
-          <Route
-            path="/login"
-            element={
-              user ? (
-                <Navigate to="/" replace />
-              ) : (
-                <Login
-                  loginData={loginData}
-                  onLogin={handleLogin}
-                  onChange={handleChange(setLoginData)}
-                />
-              )
-            }
-          />
-          <Route
-            path="/create"
-            element={
-              user ? (
-                <BlogForm createBlog={addBlog} />
-              ) : (
-                <Navigate to="/login" replace />
-              )
-            }
-          />
-          <Route
-            path="/blogs/:id"
-            element={
-              user ? (
-                <BlogView
-                  blogs={blogs}
-                  user={user}
-                  onLike={likeBlog}
-                  onDelete={deleteBlog}
-                  canLike={Boolean(user)}
-                />
-              ) : (
-                <Navigate to="/login" replace />
-              )
-            }
-          />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </Suspense>
+      <ErrorBoundary>
+        <Suspense fallback={<Typography role="status">Loading...</Typography>}>
+          <Routes>
+            <Route
+              path="/"
+              element={
+                user ? (
+                  <Blogs user={user} blogs={sortedBlogs} />
+                ) : (
+                  <Navigate to="/login" replace />
+                )
+              }
+            />
+            <Route
+              path="/login"
+              element={
+                user ? (
+                  <Navigate to="/" replace />
+                ) : (
+                  <Login
+                    loginData={loginData}
+                    onLogin={handleLogin}
+                    onChange={handleChange(setLoginData)}
+                  />
+                )
+              }
+            />
+            <Route
+              path="/create"
+              element={
+                user ? (
+                  <BlogForm createBlog={addBlog} />
+                ) : (
+                  <Navigate to="/login" replace />
+                )
+              }
+            />
+            <Route
+              path="/blogs/:id"
+              element={
+                user ? (
+                  <BlogView
+                    blogs={blogs}
+                    user={user}
+                    onLike={likeBlog}
+                    onDelete={deleteBlog}
+                    canLike={Boolean(user)}
+                  />
+                ) : (
+                  <Navigate to="/login" replace />
+                )
+              }
+            />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </Suspense>
+      </ErrorBoundary>
     </Container>
   );
 };
